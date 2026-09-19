@@ -14,14 +14,21 @@ A lightweight, secure microservice written in **Go** that uses Telegram as a pas
 - **Database:** PostgreSQL (Storage via `database/sql` & `lib/pq`)
 - **Integration:** Telegram Bot API (via `go-telegram-bot-api/v5`)
 
-## ⚙️ Setup & Installation
+## ⚙️ Run
 
-### Prerequisites
-- Go 1.20 or higher installed
-- PostgreSQL database running
-- A Telegram Bot Token (get it from [@BotFather](https://t.me/BotFather) on Telegram)
+Prerequisites: Go, PostgreSQL, a bot token from [@BotFather](https://t.me/BotFather).
 
-### 1. Clone the repository
 ```bash
-git clone [https://github.com/card0re/tg-otp-auth.git](https://github.com/card0re/tg-otp-auth.git)
+git clone https://github.com/card0re/tg-otp-auth.git
 cd tg-otp-auth
+export DATABASE_URL="postgres://user:pass@localhost:5432/auth?sslmode=disable"
+export TELEGRAM_BOT_TOKEN=<bot token>
+export TELEGRAM_BOT_USERNAME=<bot username without @>
+go run .    # listens on :8080 (override with PORT); table is created automatically
+```
+
+## 🔄 Flow
+
+1. `POST /api/auth/request` `{"phone":"+15551234567"}` → returns `session_id` and a `bot_url` deep link.
+2. User opens the link and shares their contact; the bot checks the number matches and replies with a 6-digit code.
+3. `POST /api/auth/verify` `{"phone":"+15551234567","sms_code":"123456"}` → confirms the session.
